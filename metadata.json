@@ -1,0 +1,6 @@
+{
+  "name": "TaskFlow",
+  "description": "A modern, responsive lavender-themed To-Do List web application with full CRUD operations and localStorage persistence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

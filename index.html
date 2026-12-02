@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TaskFlow — Organized Task Management</title>
+    <meta
+      name="description"
+      content="A modern, responsive lavender-themed To-Do List web application with full CRUD operations and localStorage persistence."
+    />
+    <meta property="og:title" content="TaskFlow — Organized Task Management" />
+    <meta
+      property="og:description"
+      content="A modern, responsive lavender-themed To-Do List web application with full CRUD operations and localStorage persistence."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <a href="./" class="brand" aria-label="TaskFlow home">
+            <svg
+              class="brand-mark"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <rect
+                x="2"
+                y="2"
+                width="20"
+                height="20"
+                rx="6"
+                fill="currentColor"
+              />
+              <path
+                d="M7.5 12.25L10.5 15.25L16.5 9.25"
+                stroke="#FFFFFF"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span class="brand-name">TaskFlow</span>
+          </a>
+
+          <nav class="topbar-nav" aria-label="Task views">
+            <button
+              type="button"
+              class="nav-link is-active"
+              data-nav-filter="all"
+            >
+              All Tasks
+            </button>
+            <button
+              type="button"
+              class="nav-link"
+              data-nav-filter="active"
+            >
+              Active
+            </button>
+            <button
+              type="button"
+              class="nav-link"
+              data-nav-filter="completed"
+            >
+              Completed
+            </button>
+          </nav>
+
+          <div class="topbar-actions">
+            <button
+              type="button"
+              id="clear-completed-btn"
+              class="btn btn-secondary"
+              disabled
+            >
+              Clear Completed
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="workspace-header" aria-labelledby="page-title">
+          <div class="workspace-heading">
+            <h1 id="page-title" class="page-title">Today’s Tasks</h1>
+            <p class="page-subtitle" id="current-date-label">
+              Keep your daily priorities structured and synced locally in your browser.
+            </p>
+          </div>
+        </section>
+
+        <section class="stats-strip" aria-label="Task summary">
+          <div class="stat-cell">
+            <span class="stat-label">Total Tasks</span>
+            <span class="stat-value" id="total-count">0</span>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat-cell">
+            <span class="stat-label">Active</span>
+            <span class="stat-value stat-value-accent" id="active-count">0</span>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat-cell">
+            <span class="stat-label">Completed</span>
+            <span class="stat-value stat-value-success" id="completed-count">0</span>
+          </div>
+        </section>
+
+        <section class="task-panel" aria-label="Task manager">
+          <form id="task-form" class="task-composer" novalidate>
+            <div class="composer-field-group">
+              <label for="task-input" class="sr-only">New task title</label>
+              <input
+                type="text"
+                id="task-input"
+                name="taskTitle"
+                class="task-input"
+                placeholder="Add a new task, e.g. Finalize quarterly roadmap..."
+                maxlength="180"
+                autocomplete="off"
+                aria-describedby="form-feedback"
+              />
+              <button type="submit" id="add-task-btn" class="btn btn-primary">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M8 3.25V12.75M3.25 8H12.75"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                  />
+                </svg>
+                <span>Add Task</span>
+              </button>
+            </div>
+            <p
+              id="form-feedback"
+              class="form-feedback"
+              role="alert"
+              aria-live="polite"
+            ></p>
+          </form>
+
+          <div class="toolbar">
+            <div
+              class="filter-group"
+              role="group"
+              aria-label="Filter tasks by status"
+            >
+              <button
+                type="button"
+                class="filter-btn is-active"
+                data-filter="all"
+                aria-pressed="true"
+              >
+                All
+              </button>
+              <button
+                type="button"
+                class="filter-btn"
+                data-filter="active"
+                aria-pressed="false"
+              >
+                Active
+              </button>
+              <button
+                type="button"
+                class="filter-btn"
+                data-filter="completed"
+                aria-pressed="false"
+              >
+                Completed
+              </button>
+            </div>
+
+            <p class="toolbar-summary" id="filter-summary" aria-live="polite">
+              0 tasks shown
+            </p>
+          </div>
+
+          <ul id="task-list" class="task-list" aria-label="Tasks"></ul>
+
+          <div id="empty-state" class="empty-state" hidden>
+            <svg
+              class="empty-illustration"
+              width="52"
+              height="52"
+              viewBox="0 0 52 52"
+              fill="none"
+              aria-hidden="true"
+            >
+              <rect
+                x="6"
+                y="8"
+                width="40"
+                height="36"
+                rx="10"
+                fill="#F1ECFF"
+                stroke="#D8CCF6"
+                stroke-width="1.5"
+              />
+              <path
+                d="M17 21H35M17 28H29M17 35H24"
+                stroke="#8A6DF1"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+            <h2 class="empty-title" id="empty-title">No tasks yet</h2>
+            <p class="empty-description" id="empty-description">
+              Add your first task above to start organizing your day.
+            </p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <p class="footer-note">
+          TaskFlow · Saved automatically in browser storage
+        </p>
+      </footer>
+    </div>
+
+    <div id="sr-announcer" class="sr-only" aria-live="polite"></div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
